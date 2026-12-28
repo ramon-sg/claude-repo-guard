@@ -78,3 +78,15 @@ Atrapan un uso directo, no a quien quiere esquivarlas. La protección de fondo e
 **Descartado:**
 - Comandos separados (`install`, `update`): harían lo mismo, y cada uno fallaría en casos que el otro resuelve.
 - Dejar `install` como alias: dos nombres para lo mismo.
+
+## Claude no puede cambiar los archivos del guard (v0.9.0)
+
+**Qué:** `deny` lleva siempre `Edit(...)` de `.claude/repo-guard.auto-mode.json`, `.config.json` y `.manifest.json`, además de `protectedPaths`.
+
+**Por qué:** en el sandbox, Claude Code protege `.claude/settings.json`, pero no estos. Desde Bash, un agente podía ampliar los dominios o el contexto del modo auto, y la próxima sesión o el próximo `apply` lo tomaba. Una regla `Edit` en `deny` rige también para los comandos del sandbox.
+
+**Costo:** un `git merge` o `git pull` que cambie esos archivos falla dentro del sandbox, igual que con `.claude/settings.json`. Se hace desde la terminal.
+
+**Descartado:**
+- Ponerlos en `protectedPaths` por defecto: un repo con su propia lista quedaría sin ellos.
+- `Edit(/.claude/repo-guard.*)`: en Linux el sandbox solo acepta comodines al final de una carpeta.

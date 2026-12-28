@@ -25,6 +25,11 @@ const ORIGINAL_PACKAGE = `{
 }
 `;
 
+const OWN_RULES = [
+  'Edit(/.claude/repo-guard.auto-mode.json)',
+  'Edit(/.claude/repo-guard.config.json)',
+  'Edit(/.claude/repo-guard.manifest.json)',
+];
 const NPM_CACHE = ['~/.npm/_cacache', '~/.npm/_npx'];
 const GIT_PLUMBING = [
   'Bash(git commit-tree*)',
@@ -69,13 +74,24 @@ test('apply fusiona sin pisar los hooks ni las reglas del repo', async () => {
   assert.equal(await run('apply', '--yes'), 0);
   const settings = json('.claude/settings.json');
   assert.equal(settings.hooks.SessionStart[0].hooks[0].command, 'echo hola');
-  assert.deepEqual(settings.permissions.deny, ['Bash(rm -rf /)', 'Edit(/.husky/**)']);
+  assert.deepEqual(settings.permissions.deny, ['Bash(rm -rf /)', ...OWN_RULES, 'Edit(/.husky/**)']);
   assert.equal(settings.sandbox.enabled, true);
   assert.equal(settings.sandbox.failIfUnavailable, undefined, 'con failIfUnavailable la sesión en la nube no arranca');
   assert.equal(settings.sandbox.allowUnsandboxedCommands, false);
   assert.ok(settings.sandbox.network.allowedDomains.includes('registry.npmjs.org'));
   assert.deepEqual(settings.sandbox.filesystem.allowWrite, ['/private/var/folders', ...NPM_CACHE], 'mktemp de macOS escribe ahí aunque TMPDIR diga otra cosa; npx, en la caché de npm');
   assert.equal(settings.autoMode, undefined, 'autoMode no va en los settings del repo: Claude no lo lee de ahí');
+});
+
+test('Claude no puede cambiar los archivos del guard, aunque el repo no proteja nada más', async () => {
+  fs.mkdirSync(path.join(root, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.claude', 'repo-guard.config.json'), JSON.stringify({ protectedPaths: ['/.claude/repo-guard.config.json'] }));
+  await run('apply', '--yes');
+  assert.deepEqual(json('.claude/settings.json').permissions.deny, ['Bash(rm -rf /)', ...OWN_RULES], 'sin repetir la que ya puso el repo');
+  assert.match(doc(), /Claude no cambia sus propias reglas/);
+  assert.equal(await run('doctor', '--repo'), 0);
+  await run('uninstall', '--yes');
+  assert.deepEqual(json('.claude/settings.json').permissions.deny, ['Bash(rm -rf /)']);
 });
 
 test('apply agrega los scripts, el contexto del modo auto y el documento', async () => {
@@ -189,7 +205,7 @@ test('un comando interno de git repetido en askCommands no se duplica', async ()
 
 test('el documento avisa que git no puede tocar las skills ni los settings dentro del sandbox', async () => {
   await run('apply', '--yes');
-  assert.match(doc(), /un `git merge`, `git pull` o `git switch` que cambia `.agents\/skills\/`, `.claude\/skills` o `.claude\/settings.json` falla con `Operation not permitted`.*desde tu terminal/);
+  assert.match(doc(), /un `git merge`, `git pull` o `git switch` que cambia `.agents\/skills\/`, `.claude\/skills`, `.claude\/settings.json` o los `.claude\/repo-guard\.\*\.json` falla con `Operation not permitted`.*desde tu terminal/);
 });
 
 test('apply dos veces no cambia nada la segunda', async () => {
@@ -315,7 +331,7 @@ test('askCommands y denyCommands se vuelven reglas de permisos y se quitan al de
   await run('apply', '--yes');
   const { permissions } = json('.claude/settings.json');
   assert.deepEqual(permissions.ask, [...GIT_PLUMBING, 'Bash(git reset --hard*)', 'Bash(kubectl delete*)']);
-  assert.deepEqual(permissions.deny, ['Bash(rm -rf /)', 'Edit(/.husky/**)', 'Bash(helm uninstall*)']);
+  assert.deepEqual(permissions.deny, ['Bash(rm -rf /)', ...OWN_RULES, 'Edit(/.husky/**)', 'Bash(helm uninstall*)']);
   const doc = read('docs/development/claude-repo-guard.md');
   assert.match(doc, /Qué pasa con los comandos que piden confirmación/);
   assert.match(doc, /`Bash\(helm uninstall\*\)`/);
