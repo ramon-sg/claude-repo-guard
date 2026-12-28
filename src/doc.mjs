@@ -142,6 +142,7 @@ export const renderDoc = (config, { version, packageManager, runner, cli = CLI }
     `- Dentro del sandbox, Claude no puede escribir ${code('.claude/settings.json')} ni los ${code('.claude/repo-guard.*.json')}: ${code(`${cli} apply`)} se corre desde tu terminal, no desde una sesión de Claude.`,
     `- Git tampoco puede, porque Claude Code protege esas rutas: un ${code('git merge')}, ${code('git pull')} o ${code('git switch')} que cambia ${code('.agents/skills/')}, ${code('.claude/skills')}, ${code('.claude/settings.json')} o los ${code('.claude/repo-guard.*.json')} falla con ${code('Operation not permitted')} y queda a medias. Esos merges se hacen desde tu terminal.`,
     `- En macOS, ${code('gh')} falla la verificación TLS dentro del sandbox salvo que actives ${code('weakerNetworkIsolation')} en la configuración.`,
+    ...(hasPackageJson ? [`- ${code('package.json')} no está protegido, porque se edita en el trabajo normal: un agente podría cambiar los atajos ${code('claude:auto')} y ${code('claude:free')}. Revisa esos dos en el diff; ${code(`${cli} doctor`)} avisa si no son los originales.`] : []),
     '- El sandbox no cubre las credenciales que se pueden leer en tu home: limítalas con los permisos de cada aplicación.',
     config.allowUnixSockets.length > 0
       ? `- El socket de Docker está abierto (${code('allowUnixSockets')}): un contenedor puede montar cualquier carpeta que Docker comparta y saltarse el sandbox. Es el precio de que el agente corra tests con Docker.`

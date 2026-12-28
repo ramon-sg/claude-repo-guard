@@ -73,7 +73,7 @@ El modo de antes sigue funcionando: `npx github:ramon-sg/claude-repo-guard#v0.8.
 
 | Archivo | Qué tiene |
 | --- | --- |
-| `.claude/settings.json` | Sandbox activo, sin reintentos fuera del sandbox, dominios permitidos y, en `deny`, `Edit(/.husky/**)` y los `.claude/repo-guard.*.json`: Claude no cambia sus propias reglas. Se fusiona con lo que el repo ya tenía |
+| `.claude/settings.json` | Sandbox activo, sin reintentos fuera del sandbox, dominios permitidos y, en `deny`, `Edit(/.husky/**)` y los `.claude/repo-guard.*.json` y `.agents/runner.json`: Claude no cambia sus propias reglas. Se fusiona con lo que el repo ya tenía |
 | `.claude/repo-guard.auto-mode.json` | Contexto para el clasificador del modo auto. Claude no lee `autoMode` desde los settings del repo, por eso va aparte y lo carga `claude:auto` con `--settings` |
 | `package.json` | Los scripts `claude:auto` y `claude:free` |
 | `docs/development/claude-repo-guard.md` | El documento generado |

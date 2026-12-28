@@ -65,13 +65,15 @@ export const AUTO_MODE_FILE = '.claude/repo-guard.auto-mode.json';
 /**
  * Archivos de la herramienta. Claude Code protege `.claude/settings.json` de los
  * comandos del sandbox, pero no estos: desde Bash, un agente podría ampliar sus
- * permisos para la próxima sesión o el próximo `apply`. Van uno por uno porque en
+ * permisos para la próxima sesión o el próximo `apply`. `.agents/runner.json` dice
+ * qué versión de esta herramienta se corre. Van uno por uno porque en
  * Linux el sandbox no acepta un comodín en medio de una ruta.
  */
 export const OWN_PATHS = [
   `/${AUTO_MODE_FILE}`,
   '/.claude/repo-guard.config.json',
   '/.claude/repo-guard.manifest.json',
+  '/.agents/runner.json',
 ];
 
 /**

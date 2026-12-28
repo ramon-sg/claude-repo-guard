@@ -29,6 +29,7 @@ const OWN_RULES = [
   'Edit(/.claude/repo-guard.auto-mode.json)',
   'Edit(/.claude/repo-guard.config.json)',
   'Edit(/.claude/repo-guard.manifest.json)',
+  'Edit(/.agents/runner.json)',
 ];
 const NPM_CACHE = ['~/.npm/_cacache', '~/.npm/_npx'];
 const GIT_PLUMBING = [
