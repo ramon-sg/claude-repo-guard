@@ -63,6 +63,20 @@ export const BASE_ENVIRONMENT = [
 export const AUTO_MODE_FILE = '.claude/repo-guard.auto-mode.json';
 
 /**
+ * Archivos de la herramienta. Claude Code protege `.claude/settings.json` de los
+ * comandos del sandbox, pero no estos: desde Bash, un agente podría ampliar sus
+ * permisos para la próxima sesión o el próximo `apply`. `.agents/runner.json` dice
+ * qué versión de esta herramienta se corre. Van uno por uno porque en
+ * Linux el sandbox no acepta un comodín en medio de una ruta.
+ */
+export const OWN_PATHS = [
+  `/${AUTO_MODE_FILE}`,
+  '/.claude/repo-guard.config.json',
+  '/.claude/repo-guard.manifest.json',
+  '/.agents/runner.json',
+];
+
+/**
  * Claves que el repo no debe tener en `.claude/settings.json`. Las sesiones en
  * la nube de Claude Code no tienen sandbox de Bash: con `failIfUnavailable`,
  * Claude se cierra al arrancar ahí. El mismo repo tiene que abrir en local y en
@@ -93,7 +107,8 @@ export const settingsFragment = (config, packageManager, runner) => {
       ...(config.allowUnixSockets.length > 0 ? { allowUnixSockets: config.allowUnixSockets } : {}),
     },
   };
-  const deny = [...config.protectedPaths.map((path) => `Edit(${path})`), ...config.denyCommands.map(commandRule)];
+  const protectedPaths = [...OWN_PATHS, ...config.protectedPaths.filter((path) => !OWN_PATHS.includes(path))];
+  const deny = [...protectedPaths.map((path) => `Edit(${path})`), ...config.denyCommands.map(commandRule)];
   const ask = [...GIT_PLUMBING_COMMANDS, ...config.askCommands.filter((command) => !GIT_PLUMBING_COMMANDS.includes(command))].map(commandRule);
   const permissions = {
     ...(ask.length > 0 ? { ask } : {}),

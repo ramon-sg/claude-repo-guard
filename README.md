@@ -73,7 +73,7 @@ El modo de antes sigue funcionando: `npx github:ramon-sg/claude-repo-guard#v0.8.
 
 | Archivo | Qué tiene |
 | --- | --- |
-| `.claude/settings.json` | Sandbox activo, sin reintentos fuera del sandbox, dominios permitidos y `Edit(/.husky/**)` en `deny`. Se fusiona con lo que el repo ya tenía |
+| `.claude/settings.json` | Sandbox activo, sin reintentos fuera del sandbox, dominios permitidos y, en `deny`, `Edit(/.husky/**)` y los `.claude/repo-guard.*.json` y `.agents/runner.json`: Claude no cambia sus propias reglas. Se fusiona con lo que el repo ya tenía |
 | `.claude/repo-guard.auto-mode.json` | Contexto para el clasificador del modo auto. Claude no lee `autoMode` desde los settings del repo, por eso va aparte y lo carga `claude:auto` con `--settings` |
 | `package.json` | Los scripts `claude:auto` y `claude:free` |
 | `docs/development/claude-repo-guard.md` | El documento generado |
@@ -92,7 +92,7 @@ En `.claude/repo-guard.config.json`. Después de editarlo, vuelve a correr `appl
 | `allowedDomains` | `[]` | Dominios extra, además de npm y GitHub |
 | `allowWrite` | `[]` | Rutas extra donde los comandos pueden escribir (`~/` es tu home). Ver [Tests que salen del worktree](#tests-que-salen-del-worktree) |
 | `allowUnixSockets` | `[]` | Sockets locales que los comandos pueden usar, como el de Docker. Abre un hueco en el sandbox: ver [Docker](#docker) |
-| `protectedPaths` | `["/.husky/**"]` | Rutas que Claude no puede editar (`/` es la raíz del repo) |
+| `protectedPaths` | `["/.husky/**"]` | Rutas que Claude no puede editar (`/` es la raíz del repo). Los archivos de esta herramienta van siempre, aunque la lista quede vacía |
 | `askCommands` | `[]` | Comandos que piden confirmación, como `git reset --hard`. Ver [Comandos peligrosos](#comandos-peligrosos) |
 | `denyCommands` | `[]` | Comandos que se rechazan siempre |
 | `environment` | `[]` | Más contexto para el modo auto, en prosa |
